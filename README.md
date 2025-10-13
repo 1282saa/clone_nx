@@ -1,596 +1,644 @@
-# Nexus AI Title Generation Service
-
-## Table of Contents
-
-1. [Overview](#overview)
-2. [System Architecture](#system-architecture)
-3. [Technology Stack](#technology-stack)
-4. [Project Structure](#project-structure)
-5. [Backend Architecture](#backend-architecture)
-6. [Frontend Architecture](#frontend-architecture)
-7. [Infrastructure Components](#infrastructure-components)
-8. [Environment Variables](#environment-variables)
-9. [API Documentation](#api-documentation)
-10. [Deployment Guide](#deployment-guide)
-11. [Monitoring & Logging](#monitoring--logging)
-12. [Security](#security)
-13. [Performance Optimization](#performance-optimization)
-14. [Contributing](#contributing)
-15. [License](#license)
-
-## Overview
-
-Nexus는 AI 기반 제목 생성 서비스로, AWS Bedrock Claude Sonnet 모델을 활용한 실시간 대화형 인터페이스를 제공합니다. 3-Tier 아키텍처를 기반으로 구축되어 확장성, 유지보수성, 보안성을 보장합니다.
-
-### Key Features
-
-- **실시간 AI 대화**: WebSocket 기반 스트리밍 응답
-- **다중 엔진 지원**: T5, H8 모델
-- **프롬프트 관리**: 관리자 커스터마이징 프롬프트(실시간 성능 업데이트) CRUD
-- **사용량 추적**: 토큰 사용량 및 비용 모니터링
-- **엔터프라이즈 보안**: AWS Cognito 인증
-
-## System Architecture
-
-### 3-Tier Architecture Diagram
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Presentation Tier                        │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  React SPA (S3 + CloudFront)                        │   │
-│  │  - Component-Based UI                               │   │
-│  │  - Container-Presenter Pattern                      │   │
-│  │  - WebSocket Client                                 │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                       Logic Tier                            │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  API Gateway (REST + WebSocket)                     │   │
-│  └─────────────────────────────────────────────────────┘   │
-│                              │                              │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  Lambda Functions                                   │   │
-│  │  - Conversation Handler                             │   │
-│  │  - Prompt CRUD Handler                              │   │
-│  │  - Usage Tracker                                    │   │
-│  │  - WebSocket Handlers                               │   │
-│  └─────────────────────────────────────────────────────┘   │
-│                              │                              │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  External Services                                  │   │
-│  │  - Bedrock AI (Claude Sonnet)                       │   │
-│  │  - Cognito (Authentication)                         │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                        Data Tier                            │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  DynamoDB Tables                                    │   │
-│  │  - conversations                                    │   │
-│  │  - prompts                                          │   │
-│  │  - usage                                            │   │
-│  │  - websocket-connections                            │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Request Flow Diagram
-
-```
-User Request → CloudFront → S3 (React App)
-                    │
-                    ▼
-            API Gateway (REST/WS)
-                    │
-          ┌─────────┴──────────┐
-          │                    │
-    Lambda Function      WebSocket Handler
-          │                    │
-    Service Layer        Bedrock Streaming
-          │                    │
-    Repository Layer           │
-          │                    │
-      DynamoDB ← ─ ─ ─ ─ ─ ─ ─┘
-```
-
-## Technology Stack
-
-### Frontend
-
-- **Framework**: React 18.2
-- **Build Tool**: Vite 4.4
-- **Styling**: Tailwind CSS 3.3
-- **State Management**: React Context API
-- **WebSocket**: Native WebSocket API
-- **Authentication**: AWS Amplify Auth
-- **UI Components**: Heroicons, Lucide React
-- **Animation**: Framer Motion
-- **Charts**: Recharts
-
-### Backend
-
-- **Runtime**: Python 3.9
-- **Framework**: AWS Lambda (Serverless)
-- **API**: AWS API Gateway (REST + WebSocket)
-- **AI Model**: AWS Bedrock Claude Sonnet 4
-- **Database**: DynamoDB
-- **Authentication**: AWS Cognito
-- **Monitoring**: CloudWatch
-
-### Infrastructure
-
-- **IaC**: Shell Scripts (Future: Terraform/CDK)
-- **CDN**: CloudFront
-- **Storage**: S3
-- **DNS**: Route 53
-- **SSL**: AWS Certificate Manager
-
-## Project Structure
-
-```
-nexus_0822/
-├── frontend/                   # Presentation Layer
-│   ├── src/
-│   │   ├── components/        # UI Components
-│   │   │   ├── common/       # Shared Components
-│   │   │   └── chat/         # Chat-specific Components
-│   │   ├── features/         # Feature Modules
-│   │   │   └── chat/
-│   │   │       ├── containers/  # Smart Components
-│   │   │       └── presenters/  # Dumb Components
-│   │   ├── services/         # API & WebSocket Services
-│   │   ├── hooks/           # Custom React Hooks
-│   │   ├── utils/           # Utility Functions
-│   │   └── styles/          # Global Styles
-│   └── scripts/             # Deployment Scripts
-│
-├── backend/                    # Logic Layer
-│   ├── handlers/              # Lambda Entry Points
-│   │   ├── api/              # REST API Handlers
-│   │   └── websocket/        # WebSocket Handlers
-│   ├── src/                  # Core Business Logic
-│   │   ├── models/           # Domain Models
-│   │   ├── repositories/    # Data Access Layer
-│   │   ├── services/        # Business Logic Layer
-│   │   └── config/          # Configuration
-│   ├── lib/                 # External Service Clients
-│   ├── utils/               # Shared Utilities
-│   └── scripts/             # Deployment Scripts
-│
-└── infrastructure/             # Infrastructure Layer
-    ├── aws/                   # AWS Service Configurations
-    │   ├── api-gateway/      # API Definitions
-    │   ├── bedrock/          # AI Model Config
-    │   ├── cloudfront/       # CDN Config
-    │   ├── cognito/          # Auth Config
-    │   ├── dynamodb/         # Database Schema
-    │   ├── iam/              # Permissions
-    │   ├── lambda/           # Function Config
-    │   ├── route53/          # DNS Config
-    │   └── s3/               # Storage Config
-    └── scripts/              # Infrastructure Scripts
-```
-
-## Backend Architecture
-
-### Domain Models
-
-```python
-# src/models/conversation.py
-@dataclass
-class Message:
-    role: str  # 'user' | 'assistant'
-    content: str
-    timestamp: str
-    token_count: Optional[int]
-
-@dataclass
-class Conversation:
-    conversation_id: str
-    user_id: str
-    engine_type: str  # 'T5' | 'H8'
-    title: Optional[str]
-    messages: List[Message]
-    created_at: str
-    updated_at: str
-    total_tokens: int
-```
-
-### Service Layer Pattern
-
-```python
-# src/services/conversation_service.py
-class ConversationService:
-    def __init__(self):
-        self.repository = ConversationRepository()
-        self.bedrock_client = BedrockClient()
-
-    def create_conversation(self, user_id: str, engine_type: str)
-    def add_message(self, conversation_id: str, message: Message)
-    def generate_ai_response(self, messages: List[Message])
-    def calculate_usage(self, conversation: Conversation)
-```
-
-### Repository Pattern
-
-```python
-# src/repositories/conversation_repository.py
-class ConversationRepository:
-    def save(self, conversation: Conversation) -> Conversation
-    def find_by_id(self, conversation_id: str) -> Optional[Conversation]
-    def find_by_user(self, user_id: str) -> List[Conversation]
-    def delete(self, conversation_id: str) -> bool
-    def update(self, conversation: Conversation) -> Conversation
-```
-
-## Frontend Architecture
-
-### Component Hierarchy
-
-```
-App
-├── AuthProvider
-├── Router
-│   ├── PublicRoute
-│   │   └── LoginPage
-│   └── PrivateRoute
-│       ├── ChatLayout
-│       │   ├── Sidebar
-│       │   │   ├── ConversationList
-│       │   │   └── EngineSelector
-│       │   └── ChatContainer
-│       │       ├── ChatPresenter
-│       │       │   ├── MessageList
-│       │       │   ├── InputArea
-│       │       │   └── TypingIndicator
-│       │       └── ChatContainer (Logic)
-│       └── SettingsPage
-```
-
-### Service Architecture
-
-```javascript
-// services/websocket.js
-class WebSocketService {
-    constructor(url, options) {
-        this.url = url;
-        this.reconnectAttempts = 0;
-        this.maxReconnectAttempts = 5;
-    }
-
-    connect(token, conversationId)
-    send(action, data)
-    onMessage(callback)
-    reconnect()
-    disconnect()
-}
-```
-
-## Infrastructure Components
-
-### AWS Services Configuration
-
-#### DynamoDB Tables
-
-| Table                 | Partition Key   | Sort Key | GSI        | TTL       |
-| --------------------- | --------------- | -------- | ---------- | --------- |
-| conversations         | conversation_id | -        | user-index | -         |
-| prompts               | prompt_id       | -        | user-index | -         |
-| usage                 | user_id         | date     | -          | -         |
-| websocket-connections | connection_id   | -        | user-index | ttl (24h) |
-
-#### Lambda Functions
-
-| Function             | Memory  | Timeout | Trigger     | Purpose             |
-| -------------------- | ------- | ------- | ----------- | ------------------- |
-| conversation-api     | 512 MB  | 30s     | API Gateway | Conversation CRUD   |
-| prompt-crud          | 512 MB  | 30s     | API Gateway | Prompt management   |
-| usage-handler        | 256 MB  | 30s     | API Gateway | Usage tracking      |
-| websocket-connect    | 256 MB  | 10s     | WebSocket   | Connection handling |
-| websocket-disconnect | 256 MB  | 10s     | WebSocket   | Cleanup             |
-| websocket-message    | 1024 MB | 300s    | WebSocket   | AI streaming        |
-
-#### API Gateway Endpoints
-
-**REST API**
-
-```
-GET    /conversations
-POST   /conversations
-GET    /conversations/{id}
-PUT    /conversations/{id}
-DELETE /conversations/{id}
-
-GET    /prompts
-POST   /prompts
-GET    /prompts/{id}
-PUT    /prompts/{id}
-DELETE /prompts/{id}
-
-GET    /usage
-```
-
-**WebSocket API**
-
-```
-$connect    - Connection establishment
-$disconnect - Connection cleanup
-$default    - Message routing
-sendMessage - User message handling
-```
-
-## Environment Variables
-
-### Backend Environment Variables
-
-```bash
-# AWS Configuration
-AWS_REGION=us-east-1
-AWS_ACCOUNT_ID=887078546492
-
-# DynamoDB Tables
-CONVERSATIONS_TABLE=nexus-conversations
-PROMPTS_TABLE=nexus-prompts
-USAGE_TABLE=nexus-usage
-WEBSOCKET_TABLE=nexus-websocket-connections
-
-# Bedrock Configuration
-BEDROCK_MODEL_ID=us.anthropic.claude-sonnet-4-20250514-v1:0
-BEDROCK_MAX_TOKENS=16384
-BEDROCK_TEMPERATURE=0.81
-BEDROCK_TOP_P=0.9
-BEDROCK_TOP_K=50
-
-# API Gateway
-REST_API_URL=https://api.nexus.com
-WEBSOCKET_API_URL=wss://ws.nexus.com
-
-# Cognito
-COGNITO_USER_POOL_ID=us-east-
-COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxx
-
-# Monitoring
-LOG_LEVEL=INFO
-METRICS_ENABLED=true
-```
-
-### Frontend Environment Variables
-
-```bash
-# API Configuration
-VITE_API_BASE_URL=https://api.nexus.com
-VITE_WS_URL=wss://ws.nexus.com
-
-# Authentication
-VITE_COGNITO_USER_POOL_ID=us-east-
-VITE_COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxx
-VITE_AWS_REGION=us-east-1
-
-# Feature Flags
-VITE_ENABLE_DEBUG=false
-VITE_ENABLE_ANALYTICS=true
-```
-
-## API Documentation
-
-### REST API
-
-#### Create Conversation
-
-```http
-POST /conversations
-Content-Type: application/json
-
-{
-    "userId": "user123",
-    "engineType": "T5",
-    "title": "New Conversation"
-}
-
-Response: 201 Created
-{
-    "conversationId": "conv_abc123",
-    "userId": "user123",
-    "engineType": "T5",
-    "title": "New Conversation",
-    "messages": [],
-    "createdAt": "2024-01-01T00:00:00Z"
-}
-```
-
-### WebSocket API
-
-#### Send Message
-
-```javascript
-{
-    "action": "sendMessage",
-    "conversationId": "conv_abc123",
-    "message": {
-        "role": "user",
-        "content": "Hello AI"
-    },
-    "engineType": "T5"
-}
-```
-
-#### Receive Stream
-
-```javascript
-{
-    "type": "stream",
-    "conversationId": "conv_abc123",
-    "chunk": "Hello! How can I",
-    "isComplete": false
-}
-```
-
-## Deployment Guide
-
-### Quick Start
-
-```bash
-# Clone repository
-git clone https://github.com/your-org/nexus.git
-cd nexus
-
-# Deploy infrastructure
-cd infrastructure/scripts
-./deploy-all.sh nexus nexus.com production
-
-# Deploy backend
-cd ../../backend/scripts
-./99-deploy-lambda.sh
-
-# Deploy frontend
-cd ../../frontend
-npm install
-npm run build
-aws s3 sync dist/ s3://nexus-frontend
-```
-
-### Production Deployment
-
-1. **Infrastructure Setup**
-
-   ```bash
-   infrastructure/scripts/deploy-all.sh [service-name] [domain] [environment]
-   ```
-
-2. **Backend Deployment**
-
-   ```bash
-   backend/scripts/99-deploy-lambda.sh
-   ```
-
-3. **Frontend Deployment**
-   ```bash
-   frontend/scripts/03-deploy-to-s3.sh
-   frontend/scripts/04-create-cloudfront.sh
-   ```
-
-## Monitoring & Logging
-
-### CloudWatch Dashboards
-
-- **API Gateway Metrics**: 4XX/5XX errors, latency, request count
-- **Lambda Metrics**: Invocations, errors, duration, concurrent executions
-- **DynamoDB Metrics**: Read/Write capacity, throttles, user errors
-- **WebSocket Metrics**: Active connections, message rate, connection duration
-
-### Log Groups
-
-```
-/aws/lambda/nexus-conversation-api
-/aws/lambda/nexus-websocket-message
-/aws/apigateway/nexus-rest-api
-/aws/apigateway/nexus-websocket-api
-```
-
-### Alarms
-
-- API Error Rate > 5%
-- Lambda Error Rate > 1%
-- Lambda Duration > 80% of timeout
-- DynamoDB Throttling > 0
-- WebSocket Connections > 1000
-
-## Security
-
-### Authentication & Authorization
-
-- **User Authentication**: AWS Cognito User Pools
-- **API Authorization**: JWT tokens via Cognito
-- **WebSocket Auth**: Query parameter token validation
-
-### Data Protection
-
-- **Encryption at Rest**: DynamoDB encryption enabled
-- **Encryption in Transit**: HTTPS/WSS only
-- **Content Filtering**: Bedrock Guardrails enabled
-- **Input Validation**: API Gateway request validators
-
-### Network Security
-
-- **CDN**: CloudFront with Origin Access Identity
-- **API**: Regional endpoints with throttling
-- **CORS**: Restrictive origin policies
-
-### Compliance
-
-- **Data Retention**: TTL on temporary data
-- **Audit Logging**: CloudTrail enabled
-- **Access Control**: IAM least privilege principle
-
-## Performance Optimization
-
-### Frontend Optimization
-
-- **Code Splitting**: Route-based lazy loading
-- **Bundle Optimization**: Tree shaking, minification
-- **Caching Strategy**: CloudFront caching headers
-- **Image Optimization**: WebP format, lazy loading
-
-### Backend Optimization
-
-- **Lambda Optimization**: Memory tuning, provisioned concurrency
-- **DynamoDB Optimization**: On-demand vs provisioned capacity
-- **API Gateway Caching**: Response caching for GET requests
-- **Connection Pooling**: Reuse database connections
-
-### Cost Optimization
-
-- **Auto Scaling**: DynamoDB auto-scaling
-- **Reserved Capacity**: Lambda savings plans
-- **S3 Lifecycle**: Archive old data
-- **CloudWatch Logs**: Retention policies
-
-## Contributing
-
-### Development Setup
-
-```bash
-# Backend development
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-# Frontend development
-cd frontend
-npm install
-npm run dev
-```
-
-### Code Standards
-
-- **Python**: PEP 8 compliance
-- **JavaScript**: ESLint + Prettier
-- **Git**: Conventional commits
-- **Testing**: Unit tests required
-
-### Pull Request Process
-
-1. Fork repository
-2. Create feature branch
-3. Implement changes
-4. Add tests
-5. Update documentation
-6. Submit pull request
-
-## License
-
-MIT License - See [LICENSE](LICENSE) file for details
+# Demo AI Chat Application - 배포 및 템플릿 작업 가이드
+
+## 목차
+
+1. [프로젝트 개요](#프로젝트-개요)
+2. [프로젝트 구조](#프로젝트-구조)
+3. [배포 워크플로우](#배포-워크플로우)
+4. [자주 발생하는 에러](#자주-발생하는-에러)
+5. [템플릿 작업 가이드](#템플릿-작업-가이드)
+6. [환경 설정](#환경-설정)
 
 ---
 
-**Version**: 1.0.0  
-**Last Updated**: 2024-09-05  
-**Maintainers**: Backend Team, Frontend Team  
-**Contact**: support@nexus.com
+## 프로젝트 개요
+
+이 프로젝트는 AWS 서버리스 아키텍처 기반의 AI 채팅 애플리케이션 템플릿입니다.
+
+### 핵심 기술 스택
+
+- **Frontend**: React + Vite + Tailwind CSS
+- **Backend**: Python Lambda Functions
+- **Infrastructure**: AWS (API Gateway, DynamoDB, Lambda, S3, CloudFront)
+- **Authentication**: AWS Cognito
+- **AI Engine**: AWS Bedrock (Claude, GPT-4o 지원)
+
+### 주요 기능
+
+- AWS Cognito 기반 인증
+- 실시간 WebSocket 채팅
+- 다중 AI 엔진 지원
+- 프롬프트 관리 및 파일 업로드
+- 사용량 추적
+- 대화 관리 (생성, 수정, 삭제)
+
+---
+
+## 프로젝트 구조
+
+```
+template_1/
+├── frontend/                    # 프론트엔드 애플리케이션
+│   ├── src/
+│   │   ├── components/         # UI 컴포넌트
+│   │   ├── contexts/          # React Context (인증, 상태 관리)
+│   │   ├── services/          # API 및 WebSocket 서비스
+│   │   ├── hooks/             # 커스텀 React Hooks
+│   │   └── utils/             # 유틸리티 함수
+│   ├── .env                   # 환경 변수 (API 엔드포인트, Cognito 설정)
+│   ├── package.json           # 의존성 관리
+│   └── vite.config.js         # Vite 빌드 설정
+│
+├── backend/                     # 백엔드 Lambda 함수
+│   ├── handlers/               # Lambda 핸들러
+│   │   ├── conversation_handler.py    # 대화 CRUD
+│   │   ├── prompt_crud_handler.py     # 프롬프트 CRUD
+│   │   ├── usage_handler.py           # 사용량 추적
+│   │   ├── websocket_connect.py       # WebSocket 연결
+│   │   ├── websocket_disconnect.py    # WebSocket 해제
+│   │   └── websocket_message.py       # WebSocket 메시지 (AI 스트리밍)
+│   ├── src/                    # 비즈니스 로직
+│   ├── lib/                    # 외부 서비스 클라이언트
+│   ├── utils/                  # 공통 유틸리티
+│   └── requirements.txt        # Python 의존성
+│
+├── scripts-v2/                  # 배포 스크립트 (핵심)
+│   ├── config.sh               # 환경 설정 파일
+│   ├── init.sh                 # 초기 설정 스크립트
+│   ├── 01-deploy-dynamodb.sh   # DynamoDB 테이블 생성
+│   ├── 02-deploy-lambda.sh     # Lambda 함수 생성
+│   ├── 03-deploy-api-gateway-final.sh  # API Gateway 배포 (CORS 설정 포함)
+│   ├── 04-update-config.sh     # API 엔드포인트 자동 업데이트
+│   ├── 05-deploy-lambda-code.sh # Lambda 코드 배포
+│   ├── 06-deploy-frontend.sh   # 프론트엔드 배포 (S3 + CloudFront)
+│   ├── quick-deploy-backend.sh  # 백엔드 빠른 재배포
+│   ├── quick-deploy-frontend.sh # 프론트엔드 빠른 재배포
+│   └── README.md               # 배포 스크립트 상세 가이드
+│
+└── .gitignore                   # Git 제외 파일 설정
+```
+
+### 각 디렉토리 역할
+
+#### `frontend/`
+- React 기반 SPA (Single Page Application)
+- Vite로 빌드하여 S3에 정적 파일로 배포
+- CloudFront를 통해 CDN으로 제공
+- `.env` 파일에서 API Gateway 엔드포인트 및 Cognito 설정 관리
+
+#### `backend/`
+- Python 3.9 기반 Lambda 함수들
+- 각 핸들러는 독립적인 Lambda 함수로 배포됨
+- DynamoDB와 통신하여 데이터 처리
+- AWS Bedrock을 통해 AI 응답 생성
+
+#### `scripts-v2/`
+- 전체 인프라 배포 자동화 스크립트
+- `config.sh`에서 서비스명, 리전, 카드 번호 등 설정
+- 순차적으로 실행하여 전체 인프라 구축
+- 빠른 재배포 스크립트로 개발 속도 향상
+
+---
+
+## 배포 워크플로우
+
+### 1. 초기 배포 (전체 인프라 구축)
+
+#### 전제 조건
+- AWS CLI 설치 및 인증 완료
+- Node.js 및 npm 설치
+- Python 3.x 설치
+- 적절한 AWS 권한 (Lambda, API Gateway, DynamoDB, S3, CloudFront 등)
+
+#### 배포 순서
+
+**1단계: 초기 설정**
+```bash
+cd scripts-v2
+./init.sh
+```
+- 서비스 이름, 리전, 카드 번호 입력
+- `config.sh` 파일 자동 생성
+
+**2단계: DynamoDB 테이블 생성**
+```bash
+./01-deploy-dynamodb.sh
+```
+생성되는 테이블:
+- `{SERVICE_NAME}-conversations-{CARD_COUNT}`
+- `{SERVICE_NAME}-messages-{CARD_COUNT}`
+- `{SERVICE_NAME}-prompts-{CARD_COUNT}`
+- `{SERVICE_NAME}-files-{CARD_COUNT}`
+- `{SERVICE_NAME}-usage-{CARD_COUNT}`
+- `{SERVICE_NAME}-websocket-connections-{CARD_COUNT}`
+
+**3단계: Lambda 함수 생성**
+```bash
+./02-deploy-lambda.sh
+```
+생성되는 Lambda 함수:
+- `{SERVICE_NAME}-websocket-connect-{CARD_COUNT}`
+- `{SERVICE_NAME}-websocket-disconnect-{CARD_COUNT}`
+- `{SERVICE_NAME}-websocket-message-{CARD_COUNT}`
+- `{SERVICE_NAME}-conversation-api-{CARD_COUNT}`
+- `{SERVICE_NAME}-prompt-crud-{CARD_COUNT}`
+- `{SERVICE_NAME}-usage-handler-{CARD_COUNT}`
+
+**4단계: API Gateway 배포**
+```bash
+./03-deploy-api-gateway-final.sh
+```
+생성 내용:
+- **REST API**: 모든 HTTP 엔드포인트
+  - `/conversations` (GET, POST, PUT, OPTIONS)
+  - `/conversations/{id}` (GET, PATCH, PUT, DELETE, OPTIONS)
+  - `/prompts` (GET, POST, OPTIONS)
+  - `/prompts/{id}` (GET, POST, PUT, OPTIONS)
+  - `/prompts/{id}/files` (GET, POST, OPTIONS)
+  - `/prompts/{id}/files/{fileId}` (GET, PUT, DELETE, OPTIONS)
+  - `/usage` (GET, POST, OPTIONS)
+  - `/admin/*` (GET, PUT, OPTIONS)
+- **WebSocket API**: 실시간 통신
+  - $connect, $disconnect, $default
+
+**5단계: 설정 업데이트**
+```bash
+./04-update-config.sh
+```
+- API Gateway 엔드포인트를 `frontend/.env`에 자동 업데이트
+
+**6단계: Lambda 코드 배포**
+```bash
+./05-deploy-lambda-code.sh
+```
+- 백엔드 코드를 Lambda 함수에 배포
+
+**7단계: 프론트엔드 배포**
+```bash
+./06-deploy-frontend.sh
+```
+- S3 버킷 생성
+- CloudFront 배포
+- 프론트엔드 빌드 및 업로드
+
+### 2. 빠른 재배포 (코드 변경 시)
+
+#### 프론트엔드만 업데이트
+```bash
+cd scripts-v2
+./quick-deploy-frontend.sh
+```
+- 사용 시나리오: UI 수정, 환경변수 변경, 버그 수정
+- 소요 시간: 약 1-2분
+- 동작: 빌드 → S3 업로드 → CloudFront 캐시 무효화
+
+#### 백엔드만 업데이트
+```bash
+cd scripts-v2
+./quick-deploy-backend.sh
+```
+- 사용 시나리오: API 로직 수정, Lambda 코드 변경
+- 소요 시간: 약 1-2분
+- 동작: 배포 패키지 생성 → 모든 Lambda 함수 업데이트
+
+### 3. API Gateway 재배포 (CORS 설정 변경 시)
+
+```bash
+cd scripts-v2
+# 기존 API Gateway 삭제
+aws apigateway delete-rest-api --rest-api-id {API_ID} --region us-east-1
+
+# 재배포
+./03-deploy-api-gateway-final.sh
+./04-update-config.sh
+./quick-deploy-frontend.sh
+```
+
+---
+
+## 자주 발생하는 에러
+
+### 1. CORS 에러
+
+**증상**:
+```
+Access to fetch at '...' has been blocked by CORS policy
+Method PATCH is not allowed by Access-Control-Allow-Methods in preflight response
+```
+
+**원인**:
+- API Gateway에 특정 HTTP 메소드가 없음
+- OPTIONS 메소드 설정 누락
+- Integration Response의 CORS 헤더 미설정
+
+**해결 방법**:
+```bash
+cd scripts-v2
+# API Gateway 재배포
+aws apigateway delete-rest-api --rest-api-id {API_ID} --region us-east-1
+./03-deploy-api-gateway-final.sh
+./04-update-config.sh
+./quick-deploy-frontend.sh
+```
+
+**검증**:
+```bash
+# OPTIONS Preflight 확인
+curl -X OPTIONS https://{API_ID}.execute-api.us-east-1.amazonaws.com/prod/conversations/1 -i
+
+# 예상 응답 헤더
+# access-control-allow-origin: *
+# access-control-allow-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+# access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+```
+
+### 2. 404 Not Found (데이터 없음)
+
+**증상**:
+```
+PUT https://{API_ID}.execute-api.us-east-1.amazonaws.com/prod/prompts/11 404 (Not Found)
+Error: HTTP error! status: 404
+```
+
+**원인**: DynamoDB에 해당 리소스가 존재하지 않음 (API Gateway 문제 아님)
+
+**해결 방법**:
+```bash
+# 예시: Prompt 11 생성
+aws dynamodb put-item \
+  --table-name {SERVICE_NAME}-prompts-{CARD_COUNT} \
+  --item '{
+    "promptId": {"S": "11"},
+    "userId": {"S": "system"},
+    "engineType": {"S": "11"},
+    "promptName": {"S": "GPT-4o Prompt"},
+    "description": {"S": "GPT-4o 엔진용 프롬프트"},
+    "instruction": {"S": "당신은 유능한 AI 어시스턴트입니다."},
+    "isPublic": {"BOOL": true},
+    "createdAt": {"S": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"},
+    "updatedAt": {"S": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"}
+  }' \
+  --region us-east-1
+```
+
+### 3. Lambda 권한 오류
+
+**증상**:
+```
+User is not authorized to perform: lambda:InvokeFunction
+```
+
+**원인**: API Gateway가 Lambda를 호출할 권한 없음
+
+**해결 방법**:
+```bash
+cd scripts-v2
+# 스크립트가 자동으로 권한 설정하므로 재실행
+./03-deploy-api-gateway-final.sh
+```
+
+### 4. Cognito 인증 오류
+
+**증상**:
+```
+User pool client YOUR_CLIENT_ID does not exist
+```
+
+**원인**: `frontend/.env` 파일의 Cognito 설정이 잘못됨
+
+**해결 방법**:
+```bash
+# 1. AWS Cognito User Pool 및 Client 확인
+aws cognito-idp list-user-pools --max-results 20 --region us-east-1
+aws cognito-idp list-user-pool-clients --user-pool-id {USER_POOL_ID} --region us-east-1
+
+# 2. frontend/.env 파일 수정
+VITE_COGNITO_USER_POOL_ID=us-east-1_xxxxxxxxx
+VITE_COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxx
+VITE_AWS_REGION=us-east-1
+
+# 3. 프론트엔드 재배포
+cd scripts-v2
+./quick-deploy-frontend.sh
+```
+
+### 5. CloudFront 캐시 문제
+
+**증상**: 변경사항이 브라우저에 반영되지 않음
+
+**해결 방법**:
+```bash
+# 1. CloudFront Distribution ID 확인
+CLOUDFRONT_ID=$(aws cloudfront list-distributions \
+  --query "DistributionList.Items[?contains(Origins.Items[0].Id, '{SERVICE_NAME}-{CARD_COUNT}-frontend')].Id | [0]" \
+  --output text \
+  --region us-east-1)
+
+# 2. 수동 캐시 무효화
+aws cloudfront create-invalidation \
+  --distribution-id $CLOUDFRONT_ID \
+  --paths "/*" \
+  --region us-east-1
+```
+
+### 6. 빌드 캐시 문제
+
+**증상**: 환경변수 변경이 반영되지 않음
+
+**해결 방법**:
+```bash
+cd frontend
+rm -rf dist node_modules/.vite
+npm run build
+cd ../scripts-v2
+./quick-deploy-frontend.sh
+```
+
+### 7. DynamoDB 테이블 생성 실패
+
+**증상**:
+```
+❌ {TABLE_NAME} - 생성 실패
+```
+
+**원인**:
+- 동일한 테이블명이 이미 존재
+- AWS 권한 부족
+- 리전 설정 오류
+
+**해결 방법**:
+```bash
+# 1. 기존 테이블 확인
+aws dynamodb list-tables --region us-east-1
+
+# 2. 기존 테이블 삭제 (필요시)
+aws dynamodb delete-table --table-name {TABLE_NAME} --region us-east-1
+
+# 3. 스크립트 재실행
+cd scripts-v2
+./01-deploy-dynamodb.sh
+```
+
+---
+
+## 템플릿 작업 가이드
+
+이 섹션은 새로운 서비스를 만들기 위해 템플릿을 커스터마이징하는 작업자를 위한 가이드입니다.
+
+### 1. 서비스 설정 변경
+
+**작업 위치**: `scripts-v2/init.sh` 실행 또는 `scripts-v2/config.sh` 직접 수정
+
+```bash
+# config.sh 예시
+STACK_NAME="my-service-one"
+SERVICE_NAME="myservice"
+CARD_COUNT="one"
+REGION="us-east-1"
+REST_API_NAME="${SERVICE_NAME}-rest-api-${CARD_COUNT}"
+WEBSOCKET_API_NAME="${SERVICE_NAME}-websocket-api-${CARD_COUNT}"
+S3_BUCKET="${SERVICE_NAME}-${CARD_COUNT}-frontend"
+```
+
+**주의사항**:
+- `SERVICE_NAME`은 소문자와 하이픈만 사용
+- `CARD_COUNT`는 각 서비스 인스턴스를 구분하는 식별자 (one, two, three 등)
+- 리전은 Lambda, API Gateway, DynamoDB가 모두 지원하는 리전 선택
+
+### 2. Cognito 설정
+
+**작업 위치**: `frontend/.env`
+
+```bash
+VITE_COGNITO_USER_POOL_ID=us-east-1_xxxxxxxxx
+VITE_COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxx
+VITE_AWS_REGION=us-east-1
+```
+
+**Cognito 설정 방법**:
+1. AWS 콘솔에서 Cognito User Pool 생성
+2. App Client 생성 (Client Secret 없이)
+3. User Pool ID와 Client ID를 `.env` 파일에 입력
+
+### 3. AI 엔진 커스터마이징
+
+**작업 위치**: `backend/handlers/websocket_message.py`
+
+```python
+# 모델 ID 변경
+MODEL_CONFIGS = {
+    "11": {  # engineType
+        "model_id": "us.anthropic.claude-sonnet-4-20250514-v1:0",
+        "max_tokens": 16384,
+        "temperature": 0.81
+    },
+    "12": {
+        "model_id": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        "max_tokens": 8192,
+        "temperature": 0.7
+    }
+}
+```
+
+**변경 후 배포**:
+```bash
+cd scripts-v2
+./quick-deploy-backend.sh
+```
+
+### 4. 프론트엔드 UI 커스터마이징
+
+**작업 위치**: `frontend/src/components/`
+
+주요 커스터마이징 포인트:
+- `frontend/src/App.jsx`: 라우팅 및 레이아웃
+- `frontend/src/components/chat/`: 채팅 UI
+- `frontend/src/components/settings/`: 설정 페이지
+- `frontend/tailwind.config.js`: 테마 색상, 폰트
+
+**변경 후 배포**:
+```bash
+cd scripts-v2
+./quick-deploy-frontend.sh
+```
+
+### 5. 프롬프트 초기 데이터 설정
+
+**작업 위치**: DynamoDB 직접 삽입
+
+```bash
+# 프롬프트 생성 스크립트 예시
+aws dynamodb put-item \
+  --table-name {SERVICE_NAME}-prompts-{CARD_COUNT} \
+  --item '{
+    "promptId": {"S": "11"},
+    "userId": {"S": "system"},
+    "engineType": {"S": "11"},
+    "promptName": {"S": "기본 프롬프트"},
+    "description": {"S": "서비스 기본 프롬프트"},
+    "instruction": {"S": "당신은 유능한 AI 어시스턴트입니다. 사용자의 질문에 정확하고 친절하게 답변하세요."},
+    "isPublic": {"BOOL": true},
+    "createdAt": {"S": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"},
+    "updatedAt": {"S": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"}
+  }' \
+  --region us-east-1
+```
+
+### 6. API 엔드포인트 추가/수정
+
+**작업 위치**: `scripts-v2/03-deploy-api-gateway-final.sh`
+
+새로운 리소스 추가 예시:
+```bash
+# 1. 리소스 생성
+ANALYTICS_ID=$(aws apigateway create-resource \
+  --rest-api-id $REST_API_ID \
+  --parent-id $ROOT_ID \
+  --path-part "analytics" \
+  --region $REGION \
+  --query 'id' \
+  --output text)
+
+# 2. 메소드 추가
+create_lambda_method $ANALYTICS_ID "GET" $LAMBDA_ANALYTICS "/analytics"
+create_options_method $ANALYTICS_ID
+
+# 3. Lambda 권한 부여
+aws lambda add-permission \
+  --function-name $LAMBDA_ANALYTICS \
+  --statement-id apigateway-analytics-get \
+  --action lambda:InvokeFunction \
+  --principal apigateway.amazonaws.com \
+  --source-arn "arn:aws:execute-api:${REGION}:${ACCOUNT_ID}:${REST_API_ID}/*/*/*" \
+  --region $REGION
+```
+
+### 7. 환경변수 관리
+
+**프론트엔드 환경변수** (`frontend/.env`):
+- `VITE_` 접두사 필수
+- 빌드 시점에 코드에 포함됨
+- 민감 정보 포함 금지
+
+**백엔드 환경변수** (Lambda 환경변수):
+- `scripts-v2/02-deploy-lambda.sh`에서 설정
+- 런타임에 Lambda 함수에서 접근 가능
+
+```bash
+# Lambda 환경변수 설정 예시 (02-deploy-lambda.sh 내부)
+--environment "Variables={
+  CONVERSATIONS_TABLE=${CONVERSATIONS_TABLE},
+  PROMPTS_TABLE=${PROMPTS_TABLE},
+  BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+}"
+```
+
+### 8. 배포 전 체크리스트
+
+**초기 배포 시**:
+- [ ] `scripts-v2/config.sh` 설정 완료
+- [ ] AWS 자격 증명 설정 완료 (`aws configure`)
+- [ ] Cognito User Pool 생성 및 `.env` 설정
+- [ ] 필요한 권한 확인 (Lambda, API Gateway, DynamoDB, S3, CloudFront)
+
+**코드 변경 후 재배포 시**:
+- [ ] 프론트엔드 변경: `quick-deploy-frontend.sh` 실행
+- [ ] 백엔드 변경: `quick-deploy-backend.sh` 실행
+- [ ] API Gateway 변경: `03-deploy-api-gateway-final.sh` → `04-update-config.sh` → `quick-deploy-frontend.sh`
+
+**배포 후 검증**:
+- [ ] API Gateway 엔드포인트 접근 확인
+- [ ] CORS 헤더 확인 (`curl -X OPTIONS ...`)
+- [ ] Cognito 로그인 테스트
+- [ ] WebSocket 연결 테스트
+- [ ] 프롬프트 데이터 존재 확인
+
+---
+
+## 환경 설정
+
+### AWS CLI 설정
+
+```bash
+# AWS CLI 설치 (macOS)
+brew install awscli
+
+# AWS CLI 설치 (Linux)
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+
+# 자격 증명 설정
+aws configure
+# AWS Access Key ID: YOUR_ACCESS_KEY
+# AWS Secret Access Key: YOUR_SECRET_KEY
+# Default region name: us-east-1
+# Default output format: json
+```
+
+### Node.js 설정
+
+```bash
+# Node.js 설치 (macOS)
+brew install node
+
+# Node.js 설치 (Linux)
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# 버전 확인
+node --version  # v18 이상 권장
+npm --version
+```
+
+### Python 설정
+
+```bash
+# Python 설치 (macOS)
+brew install python@3.9
+
+# Python 설치 (Linux)
+sudo apt-get update
+sudo apt-get install python3.9
+
+# 버전 확인
+python3 --version  # 3.9 이상 필요
+```
+
+### 프로젝트 의존성 설치
+
+```bash
+# 프론트엔드
+cd frontend
+npm install
+
+# 백엔드
+cd ../backend
+pip install -r requirements.txt
+```
+
+---
+
+## 참고 자료
+
+### 배포 관련 문서
+- `scripts-v2/README.md`: 배포 스크립트 상세 가이드
+- `/tmp/api-gateway-setup-summary.md`: API Gateway 설정 완료 요약
+
+### AWS 서비스 문서
+- [AWS Lambda](https://docs.aws.amazon.com/lambda/)
+- [Amazon API Gateway](https://docs.aws.amazon.com/apigateway/)
+- [Amazon DynamoDB](https://docs.aws.amazon.com/dynamodb/)
+- [AWS Cognito](https://docs.aws.amazon.com/cognito/)
+- [AWS Bedrock](https://docs.aws.amazon.com/bedrock/)
+
+### 문제 해결
+- CORS 에러 → `scripts-v2/03-deploy-api-gateway-final.sh` 재실행
+- 환경변수 미반영 → `frontend/dist` 및 `.vite` 캐시 삭제 후 재빌드
+- Lambda 권한 오류 → IAM 역할 및 실행 정책 확인
+
+---
+
+**프로젝트 버전**: 2.0
+**최종 업데이트**: 2025-10-13
+**템플릿 유지보수**: Backend Team
