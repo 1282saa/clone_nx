@@ -1,11 +1,11 @@
 {
   "swagger": "2.0",
   "info": {
-    "description": "Demo Two Service REST API",
-    "version": "1.0.0",
-    "title": "demo-two-rest-api"
+    "description": "Demo Two Service REST API - Template",
+    "version": "2.0.0",
+    "title": "demo-rest-api-two"
   },
-  "host": "jypbvf6epl.execute-api.us-east-1.amazonaws.com",
+  "host": "6z2vmsj658.execute-api.us-east-1.amazonaws.com",
   "basePath": "/prod",
   "schemes": ["https"],
   "paths": {
