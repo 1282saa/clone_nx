@@ -1103,12 +1103,12 @@ const ChatPage = ({
 
     if (uploadedFiles.length > 0) {
       const fileContents = uploadedFiles.map(file => {
-        return `\n\n--- 파일: ${file.fileName} ---\n${file.content}`;
+        return `\n\n--- File: ${file.fileName} ---\n${file.content}`;
       }).join('\n');
       // 텍스트가 없으면 파일 내용만, 있으면 텍스트 + 파일 내용
       fullMessage = currentMessage.trim() ?
         currentMessage.trim() + fileContents :
-        `업로드된 파일을 분석합니다.` + fileContents;
+        `Analyzing uploaded file...` + fileContents;
     }
 
     const id = crypto.randomUUID();
@@ -1414,10 +1414,10 @@ const ChatPage = ({
                 </div>
                 <div className="text-center">
                   <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-1">
-                    파일을 여기에 놓으세요
+                    Drop files here
                   </h3>
                   <p className="text-sm text-blue-600 dark:text-blue-400">
-                    지원 형식: TXT, PDF
+                    Supported: TXT, PDF
                   </p>
                 </div>
               </div>
@@ -1519,8 +1519,8 @@ const ChatPage = ({
                       onKeyDown={handleKeyDown}
                       placeholder={
                         selectedEngine === "11"
-                          ? "기업 보도자료를 붙여넣거나 PDF파일을 첨부하세요. (AI 분석 후 맞춤 옵션 제시 → 선택 → 기사 완성)"
-                          : "정부/공공기관 보도자료를 붙여넣거나 PDF 파일을 첨부하세요. (AI 분석 후 맞춤 옵션 제시 → 선택 → 기사 완성)"
+                          ? "Paste your article text or attach a PDF file for AI-powered title generation"
+                          : "Paste your article text or attach a PDF file for creative title suggestions"
                       }
                       className="w-full min-h-[1.5rem] max-h-96 resize-none bg-transparent border-none outline-none text-text-100 placeholder-text-500 font-large leading-relaxed"
                       rows={1}
@@ -1605,7 +1605,7 @@ const ChatPage = ({
                                 }}
                               >
                                 {file.pageCount
-                                  ? `${file.pageCount}페이지`
+                                  ? `${file.pageCount} pages`
                                   : `${Math.ceil(file.fileSize / 1024)}KB`}
                               </p>
                             </div>

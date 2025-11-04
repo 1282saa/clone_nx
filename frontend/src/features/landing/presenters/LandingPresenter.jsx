@@ -25,11 +25,11 @@ const LandingPresenter = ({
     <div className="min-h-screen overflow-x-hidden">
       {/* Animated Background */}
       <div className="fixed inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-700 via-blue-800/30 to-slate-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" />
         <div className="absolute inset-0">
-          <div className="absolute top-0 -left-4 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob" />
-          <div className="absolute top-0 -right-4 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000" />
-          <div className="absolute -bottom-8 left-20 w-72 h-72 bg-sky-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-4000" />
+          <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob" />
+          <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000" />
+          <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000" />
         </div>
       </div>
 
@@ -53,25 +53,22 @@ const LandingPresenter = ({
                 : "opacity-0 translate-y-10"
             }`}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-400/15 border border-blue-400/30 rounded-full mb-6">
-              <Sparkles className="w-4 h-4 text-blue-400" />
-              <span className="text-sm text-blue-300">
-                AI 기반 보도자료 작성 플랫폼
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/20 rounded-full mb-6">
+              <Sparkles className="w-4 h-4 text-purple-400" />
+              <span className="text-sm text-purple-300">
+                AI 기반 제목 생성 플랫폼
               </span>
             </div>
 
-            <h1 className="text-5xl md:text-6xl font-bold mb-8">
-              <span className="bg-gradient-to-r from-white via-blue-200 to-white bg-clip-text text-transparent animate-gradient">
-                초안은 AI가, 검증과 취재는 기자가
+            <h1 className="text-6xl md:text-7xl font-bold mb-6">
+              <span className="bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent animate-gradient">
+                타이틀-허브
               </span>
             </h1>
 
-            <div className="my-10">
-              <p className="text-lg md:text-xl text-gray-200 mb-3">
-                AI가 3분 만에 정리한 초안으로 시작하세요.<br />
-                남은 시간, 현장 취재와 팩트체크로 진짜 기사를 완성하세요.
-              </p>
-            </div>
+            <p className="text-xl md:text-2xl text-gray-300 mb-4">
+              서울경제 AI 제목 생성 시스템
+            </p>
           </div>
 
           {/* Stats Section - Removed */}
@@ -80,14 +77,13 @@ const LandingPresenter = ({
           <div className="main-content">
             <div className="product-selection">
               <h2
-                className={`text-xl md:text-2xl font-semibold text-center mb-10 text-gray-200 transition-all duration-1000 delay-300 ${
+                className={`text-2xl md:text-3xl font-bold text-center mb-12 text-white transition-all duration-1000 delay-300 ${
                   isVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-10"
                 }`}
               >
-                매일 쏟아지는 보도자료 더미... 이제 AI가 먼저 핵심만 뽑아 초안을
-                만듭니다.
+                독자와의 첫 만남 - 완벽한 제목을 추천합니다
               </h2>
 
               <div className="grid md:grid-cols-2 gap-8 mb-12">
@@ -101,75 +97,67 @@ const LandingPresenter = ({
                   onClick={() => onEngineSelect("11")}
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                  <div className="relative bg-gray-800/80 backdrop-blur-xl rounded-2xl p-8 border border-gray-600 hover:border-orange-400/50 transition-all cursor-pointer hover:transform hover:scale-105 min-h-[500px] flex flex-col">
+                  <div className="relative bg-gray-900/90 backdrop-blur-xl rounded-2xl p-8 border border-gray-700 hover:border-orange-500/50 transition-all cursor-pointer hover:transform hover:scale-105 min-h-[500px] flex flex-col">
                     <div className="flex justify-between items-start mb-6">
                       <div className="flex items-center gap-4">
                         <div className="p-3 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl">
                           <Zap className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-2xl font-bold text-white mb-1">
-                            💼 기업 보도자료
+                          <h3 className="text-3xl font-bold text-white mb-1">
+                            T5
                           </h3>
                           <p className="text-orange-400 text-sm font-medium">
-                            실적·신제품·투자·M&A·인사
+                            핵심을 꿰뚫는 제목
                           </p>
                         </div>
                       </div>
                       <div className="px-3 py-1 bg-orange-500/20 border border-orange-500/30 rounded-full">
                         <span className="text-xs text-orange-300">
-                          Corporate PR
+                          추천
                         </span>
                       </div>
                     </div>
 
+                    <p className="text-gray-300 mb-6">
+                      5가지 다른 시각 - <span className="text-orange-400 font-semibold">유형별</span> 차별화된 제목 생성
+                    </p>
+
                     <div className="space-y-3 mb-6 flex-grow">
                       <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          분기 실적 자동 분석 (전년/전분기 대비)
+                        <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          저널리즘 중심 (신뢰도 중심)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          신제품/서비스 핵심 요약
+                        <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          균형잡힌 후킹 (정보 + 호기심)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          투자유치 규모와 가치 평가
+                        <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          클릭 유도형 (참여도 극대화)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          M&A/인수합병 영향 분석
+                        <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          SEO 최적화 (검색 가시성)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          인사 발표 자동 정리
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          ESG/사회공헌 팩트 추출
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-orange-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          산업별 맞춤 템플릿 (IT/제조/금융/유통)
+                        <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          소셜미디어 스타일 (바이럴 확산)
                         </span>
                       </div>
                     </div>
 
                     <button className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold py-3 px-6 rounded-xl hover:from-orange-600 hover:to-red-600 transition-all flex items-center justify-center gap-2 group mt-auto">
-                      기업 보도자료 변환하기
+                      T5 선택하기
                       <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
@@ -185,75 +173,85 @@ const LandingPresenter = ({
                   onClick={() => onEngineSelect("22")}
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                  <div className="relative bg-gray-800/80 backdrop-blur-xl rounded-2xl p-8 border border-gray-600 hover:border-blue-400/50 transition-all cursor-pointer hover:transform hover:scale-105 min-h-[500px] flex flex-col">
+                  <div className="relative bg-gray-900/90 backdrop-blur-xl rounded-2xl p-8 border border-gray-700 hover:border-blue-500/50 transition-all cursor-pointer hover:transform hover:scale-105 min-h-[500px] flex flex-col">
                     <div className="flex justify-between items-start mb-6">
                       <div className="flex items-center gap-4">
                         <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl">
                           <Sparkles className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-2xl font-bold text-white mb-1">
-                            🏛️ 정부/공공 보도자료
+                          <h3 className="text-3xl font-bold text-white mb-1">
+                            C7
                           </h3>
                           <p className="text-blue-400 text-sm font-medium">
-                            정책·통계·예산·규제·해명
+                            <span className="block">
+                              폭발적인 창의성, 상상을 뛰어넘다
+                            </span>
                           </p>
                         </div>
                       </div>
                       <div className="px-3 py-1 bg-blue-500/20 border border-blue-500/30 rounded-full">
-                        <span className="text-xs text-blue-300">
-                          Gov & Public PR
-                        </span>
+                        <span className="text-xs text-blue-300">창의적</span>
                       </div>
                     </div>
 
+                    <p className="text-gray-300 mb-6">
+                      <span className="block md:inline">
+                        7가지 창의적 엔진으로{" "}
+                        <span className="text-blue-400 font-semibold">
+                          매번
+                        </span>{" "}
+                        명작 제목 탄생
+                      </span>
+                    </p>
+
                     <div className="space-y-3 mb-6 flex-grow">
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          경제정책 영향 분석 (기재부/산업부)
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          언어 혁신 엔진 (업계 최초 표현)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          부동산/금융 규제 요약 (국토부/금융위)
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          충돌 생성 엔진 (아하! 순간 보장)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          고용/노동 정책 정리 (고용부)
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          감정 증폭 엔진 (즉시 공유)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          통계청/한은 수치 자동 해석
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          관점 전환 엔진 (보이지 않던 각도)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          정치적 표현 자동 필터링
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          문화 코드 엔진 (시대정신과 공명)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          정책 수혜 대상 명확화
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          미래 예측 엔진 (트렌드 선도)
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-blue-400">✓</span>
-                        <span className="text-gray-200 text-sm">
-                          부처별 발표 스타일 최적화
+                        <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                        <span className="text-gray-300 text-sm">
+                          바이럴 설계 엔진 (화제성 극대화)
                         </span>
                       </div>
                     </div>
 
                     <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold py-3 px-6 rounded-xl hover:from-blue-600 hover:to-purple-600 transition-all flex items-center justify-center gap-2 group mt-auto">
-                      정부 보도자료 변환하기
+                      C7 선택하기
                       <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>

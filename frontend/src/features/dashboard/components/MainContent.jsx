@@ -5,7 +5,7 @@ import ChatInput from "../../chat/components/ChatInput";
 import PromptManagePanel from "./PromptManagePanel";
 import C1C2GuideSection from "./C1C2GuideSection";
 import Header from "../../../shared/components/layout/Header";
-import * as promptService from "../../../shared/utils/promptService";
+import * as promptService from "../../../shared/services/promptService";
 // import { MainContentSkeleton } from "./SkeletonLoading"; // 사용하지 않음
 import { fetchUsageFromServer } from "../../chat/services/usageService";
 import usageService from "../../chat/services/usageService";
@@ -177,7 +177,7 @@ const MainContent = ({
       window.location.reload();
     } catch (error) {
       console.error("Failed to save description:", error);
-      alert("설명 저장에 실패했습니다.");
+      alert("Failed to save description.");
     } finally {
       setSaving(false);
     }
@@ -226,10 +226,10 @@ const MainContent = ({
                 </div>
                 <div className="text-center">
                   <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-1">
-                    파일을 여기에 놓으세요
+                    Drop files here
                   </h3>
                   <p className="text-sm text-blue-600 dark:text-blue-400">
-                    지원 형식: TXT, PDF (최대 500MB)
+                    Supported: TXT, PDF (Max 500MB)
                   </p>
                 </div>
               </div>
@@ -296,7 +296,7 @@ const MainContent = ({
                     <button
                       className="inline-flex items-center justify-center relative shrink-0 select-none text-text-300 border-transparent transition-claude hover:bg-bg-300 hover:text-text-100 h-8 w-8 rounded-md active:scale-95 active:!scale-100 pointer-events-auto"
                       type="button"
-                      aria-label={`${project.title}에 대한 더 많은 옵션`}
+                      aria-label={`More options for ${project.title}`}
                       onClick={handleMoreClick}
                     >
                       <MoreHorizontal size={20} />
@@ -319,7 +319,7 @@ const MainContent = ({
                           className="relative flex w-full min-w-0 select-none items-center rounded-lg border border-transparent px-3 py-2 text-xs text-text-100 transition-colors hover:border-border-100 hover:bg-bg-100 active:bg-bg-200 active:border-border-100 active:text-text-100"
                         >
                           <Edit3 className="mr-2 h-3.5 w-3.5" />
-                          <span>세부사항 수정</span>
+                          <span>Edit Details</span>
                         </button>
                       </div>
                     )}
@@ -366,7 +366,7 @@ const MainContent = ({
                   </div>
                 </div>
                 <div className="select-none" style={{ marginLeft: "-2.6rem" }}>
-                  안녕하세요, 기자님
+                  Hello, Journalist
                 </div>
               </div>
             )}
@@ -426,10 +426,10 @@ const MainContent = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold text-text-100">
-                    프로젝트 설명 편집
+                    Edit Project Description
                   </h2>
                   <p className="mt-1 text-sm text-text-300">
-                    {selectedEngine} 엔진의 프로젝트 설명을 수정합니다
+                    Modify the project description for {selectedEngine} engine
                   </p>
                 </div>
                 <button
@@ -454,14 +454,14 @@ const MainContent = ({
               <div className="space-y-6">
                 <div>
                   <label className="block text-sm font-semibold text-text-200 mb-3">
-                    프로젝트 설명
+                    Project Description
                   </label>
                   <div className="relative">
                     <textarea
                       value={editDescription}
                       onChange={(e) => setEditDescription(e.target.value)}
                       rows={8}
-                      placeholder="프로젝트에 대한 설명을 입력하세요..."
+                      placeholder="Enter a description for the project..."
                       className="w-full px-4 py-3 border border-bg-300 rounded-lg bg-bg-000 text-text-100 placeholder-text-400 resize-none focus:outline-none focus:border-accent-main-100 focus:ring-2 focus:ring-accent-main-100/20 transition-all"
                       style={{
                         minHeight: "200px",
@@ -469,11 +469,11 @@ const MainContent = ({
                       }}
                     />
                     <div className="absolute bottom-3 right-3 text-xs text-text-400">
-                      {editDescription.length} 자
+                      {editDescription.length} characters
                     </div>
                   </div>
                   <p className="mt-2 text-xs text-text-400">
-                    이 설명은 프로젝트 개요를 이해하는 데 도움이 됩니다.
+                    This description helps understand the project overview.
                   </p>
                 </div>
 
@@ -497,14 +497,14 @@ const MainContent = ({
             <div className="px-6 py-4 border-t border-bg-300 bg-bg-50">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-text-400">
-                  마지막 수정: {new Date().toLocaleString("ko-KR")}
+                  Last modified: {new Date().toLocaleString("en-US")}
                 </p>
                 <div className="flex gap-3">
                   <button
                     onClick={handleCancelEdit}
                     className="px-5 py-2.5 text-text-200 font-medium rounded-lg hover:bg-bg-200 hover:text-text-100 transition-all"
                   >
-                    취소
+                    Cancel
                   </button>
                   <button
                     onClick={handleSaveEdit}
@@ -532,10 +532,10 @@ const MainContent = ({
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                           ></path>
                         </svg>
-                        저장 중...
+                        Saving...
                       </>
                     ) : (
-                      "저장"
+                      "Save"
                     )}
                   </button>
                 </div>

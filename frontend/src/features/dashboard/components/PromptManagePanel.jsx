@@ -9,7 +9,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import clsx from "clsx";
-import * as promptService from '../../../shared/utils/promptService';
+import * as promptService from '../../../shared/services/promptService';
 
 const PromptManagePanel = ({ engineType = "11" }) => {
   const [instructions, setInstructions] = useState("");

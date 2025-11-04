@@ -112,14 +112,14 @@ class SimpleUsageService:
         Returns:
             사용량 레코드
         """
-        year_month = datetime.now(timezone.utc).strftime('%Y-%m')
-        pk = f"user#{user_id}"
-        sk = f"engine#{engine_type}#{year_month}"
+        # 실제 테이블 구조에 맞게 수정: userId (PK), date (SK)
+        today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+        date_key = f"{today}#{engine_type}"
 
         try:
             # 먼저 조회
             response = self.usage_table.get_item(
-                Key={'PK': pk, 'SK': sk}
+                Key={'userId': user_id, 'date': date_key}
             )
 
             if 'Item' in response:
@@ -127,11 +127,10 @@ class SimpleUsageService:
 
             # 없으면 새로 생성
             new_item = {
-                'PK': pk,
-                'SK': sk,
                 'userId': user_id,
+                'date': date_key,
                 'engineType': engine_type,
-                'yearMonth': year_month,
+                'usageDate': today,
                 'totalTokens': Decimal('0'),
                 'inputTokens': Decimal('0'),
                 'outputTokens': Decimal('0'),
@@ -141,7 +140,7 @@ class SimpleUsageService:
             }
 
             self.usage_table.put_item(Item=new_item)
-            logger.info(f"Created new usage record: {pk}/{sk}")
+            logger.info(f"Created new usage record: {user_id}/{date_key}")
 
             return new_item
 
@@ -176,16 +175,16 @@ class SimpleUsageService:
             output_tokens = self.estimate_tokens(output_text)
             total_tokens = input_tokens + output_tokens
 
-            year_month = datetime.now(timezone.utc).strftime('%Y-%m')
-            pk = f"user#{user_id}"
-            sk = f"engine#{engine_type}#{year_month}"
+            # 실제 테이블 구조에 맞게 수정
+            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            date_key = f"{today}#{engine_type}"
 
             # 먼저 레코드 확인/생성
             self.get_or_create_usage(user_id, engine_type)
 
             # 간단한 업데이트 (ADD 사용으로 원자적 증가)
             response = self.usage_table.update_item(
-                Key={'PK': pk, 'SK': sk},
+                Key={'userId': user_id, 'date': date_key},
                 UpdateExpression="""
                     ADD totalTokens :total,
                         inputTokens :input,
@@ -240,12 +239,11 @@ class SimpleUsageService:
             사용량 데이터 또는 None
         """
         try:
-            year_month = datetime.now(timezone.utc).strftime('%Y-%m')
-            pk = f"user#{user_id}"
-            sk = f"engine#{engine_type}#{year_month}"
+            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            date_key = f"{today}#{engine_type}"
 
             response = self.usage_table.get_item(
-                Key={'PK': pk, 'SK': sk}
+                Key={'userId': user_id, 'date': date_key}
             )
 
             if 'Item' in response:
@@ -255,7 +253,7 @@ class SimpleUsageService:
             return {
                 'userId': user_id,
                 'engineType': engine_type,
-                'yearMonth': year_month,
+                'usageDate': today,
                 'totalTokens': 0,
                 'inputTokens': 0,
                 'outputTokens': 0,
@@ -277,12 +275,10 @@ class SimpleUsageService:
             엔진별 사용량 딕셔너리
         """
         try:
-            pk = f"user#{user_id}"
-
-            # PK로 모든 사용량 조회
+            # userId로 모든 사용량 조회
             from boto3.dynamodb.conditions import Key
             response = self.usage_table.query(
-                KeyConditionExpression=Key('PK').eq(pk)
+                KeyConditionExpression=Key('userId').eq(user_id)
             )
 
             items = [self.decimal_to_float(item) for item in response.get('Items', [])]
@@ -291,17 +287,17 @@ class SimpleUsageService:
             usage_by_engine = {}
             for item in items:
                 engine_type = item.get('engineType', 'unknown')
-                year_month = item.get('yearMonth', '')
+                usage_date = item.get('usageDate', '')
 
                 if engine_type not in usage_by_engine:
                     usage_by_engine[engine_type] = []
 
                 usage_by_engine[engine_type].append(item)
 
-            # 각 엔진별로 월별 정렬 (최신순)
+            # 각 엔진별로 날짜 정렬 (최신순)
             for engine in usage_by_engine:
                 usage_by_engine[engine].sort(
-                    key=lambda x: x.get('yearMonth', ''),
+                    key=lambda x: x.get('usageDate', ''),
                     reverse=True
                 )
 

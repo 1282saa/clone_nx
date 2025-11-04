@@ -173,6 +173,15 @@ USAGE_ENGINE_ID=$(aws apigateway create-resource \
   --query 'id' \
   --output text)
 
+# /usage/update
+echo "  Creating /usage/update..."
+USAGE_UPDATE_ID=$(aws apigateway create-resource \
+  --rest-api-id $REST_API_ID \
+  --parent-id $USAGE_ID \
+  --path-part "update" \
+  --query 'id' \
+  --output text)
+
 echo "✅ 리소스 구조 생성 완료"
 
 # 3. 메서드 생성 함수
@@ -330,6 +339,9 @@ create_options_method $USAGE_ID "/usage"
 create_lambda_method $USAGE_ENGINE_ID "GET" $LAMBDA_USAGE "/usage/{userId}/{engineType}"
 create_lambda_method $USAGE_ENGINE_ID "POST" $LAMBDA_USAGE "/usage/{userId}/{engineType}"
 create_options_method $USAGE_ENGINE_ID "/usage/{userId}/{engineType}"
+
+create_lambda_method $USAGE_UPDATE_ID "POST" $LAMBDA_USAGE "/usage/update"
+create_options_method $USAGE_UPDATE_ID "/usage/update"
 
 echo "✅ 메서드 추가 완료"
 

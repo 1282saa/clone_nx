@@ -146,7 +146,7 @@ const Header = ({
               >
                 <Home size={20} />
                 <span className="hidden sm:inline text-sm font-medium">
-                  AI-HUB
+                  타이틀-허브
                 </span>
               </button>
             )}
@@ -268,7 +268,7 @@ const Header = ({
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-text-100 truncate">
-                            {userInfo?.name || userInfo?.username || "사용자"}
+                            {userInfo?.name || userInfo?.username || "User"}
                           </p>
                           <p className="text-xs text-text-300 truncate">
                             {userInfo?.email || "이메일 없음"}
@@ -313,7 +313,7 @@ const Header = ({
                         onClick={() => handleUserMenuClick("subscription")}
                       >
                         <CreditCard className="h-4 w-4 mr-3" />
-                        구독 플랜
+                        구독 관리
                       </button>
                     </div>
                     <div

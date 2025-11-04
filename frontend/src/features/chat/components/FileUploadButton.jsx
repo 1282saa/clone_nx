@@ -46,7 +46,7 @@ const FileUploadButton = forwardRef(({ onFileContent, disabled }, ref) => {
 
     // 이미 업로드된 파일인지 체크
     if (uploadedFiles.some(f => f.name === file.name && f.size === file.size)) {
-      alert('이미 업로드된 파일입니다.');
+      alert('이 파일은 이미 업로드되었습니다.');
       return;
     }
 
@@ -76,7 +76,7 @@ const FileUploadButton = forwardRef(({ onFileContent, disabled }, ref) => {
         fileType = 'pdf';
         pageCount = result.pageCount;
       } else {
-        alert('지원하지 않는 파일 형식입니다. txt, pdf 파일만 업로드 가능합니다.');
+        alert('지원하지 않는 파일 형식입니다. TXT 및 PDF 파일만 허용됩니다.');
         return;
       }
 
@@ -105,7 +105,7 @@ const FileUploadButton = forwardRef(({ onFileContent, disabled }, ref) => {
       });
     } catch (error) {
       console.error('파일 처리 오류:', error);
-      alert('파일을 처리하는 중 오류가 발생했습니다.');
+      alert('파일 처리 중 오류가 발생했습니다.');
     } finally {
       setIsProcessing(false);
     }
@@ -154,7 +154,7 @@ const FileUploadButton = forwardRef(({ onFileContent, disabled }, ref) => {
         alert('PDF에서 텍스트를 추출할 수 없습니다. 스캔된 이미지 PDF일 수 있습니다.');
         return null;
       }
-      
+
       return {
         text: fullText.trim(),
         pageCount: numPages
@@ -186,7 +186,7 @@ const FileUploadButton = forwardRef(({ onFileContent, disabled }, ref) => {
             ? 'bg-bg-200 text-text-400 cursor-not-allowed'
             : 'bg-bg-200 hover:bg-bg-300 text-text-300 hover:text-text-100 hover:shadow-sm'
         }`}
-        title={isProcessing ? '파일 처리 중...' : '파일 업로드 (txt, pdf)'}
+        title={isProcessing ? '파일 처리 중...' : '파일 업로드 (TXT, PDF)'}
         style={{
           backgroundColor: disabled || isProcessing ? 'hsl(var(--bg-200))' : 'hsl(var(--bg-200))',
           color: disabled || isProcessing ? 'hsl(var(--text-400))' : 'hsl(var(--text-300))'

@@ -75,7 +75,7 @@ function AppContent() {
   useEffect(() => {
     setCurrentProject((prev) => ({
       ...prev,
-      title: selectedEngine === "11" ? "기업 보도자료" : "정부/공공 보도자료",
+      title: selectedEngine === "11" ? "T5 Engine" : "C7 Engine",
     }));
     localStorage.setItem("selectedEngine", selectedEngine);
   }, [selectedEngine]);
@@ -190,7 +190,7 @@ function AppContent() {
     setSelectedEngine(engine);
     setCurrentProject((prev) => ({
       ...prev,
-      title: engine === "11" ? "기업 보도자료" : "정부/공공 보도자료",
+      title: engine === "11" ? "T5 Engine" : "C7 Engine",
     }));
 
     // 로그인 상태 확인

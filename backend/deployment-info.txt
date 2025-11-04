@@ -23,3 +23,103 @@ REST API Lambda 함수:
   - 로깅: INFO 레벨, CloudWatch 활성화
 
 ========================================
+
+========================================
+Lambda 코드 배포 완료
+========================================
+배포 시간: 2025년 10월 16일 09시 47분 36초 KST
+
+배포 결과: 6/6 함수 성공
+
+WebSocket Lambda 함수:
+  - tf1-websocket-connect-two (Connect 핸들러)
+  - tf1-websocket-disconnect-two (Disconnect 핸들러)
+  - tf1-websocket-message-two (Message 핸들러)
+
+REST API Lambda 함수:
+  - tf1-conversation-api-two (대화 관리)
+  - tf1-prompt-crud-two (프롬프트 CRUD)
+  - tf1-usage-handler-two (사용량 추적)
+
+환경변수 설정:
+  - 테이블: tf1-*-two
+  - API 엔드포인트: 실제 URL 설정
+  - Bedrock: Claude Sonnet 4 모델
+  - 로깅: INFO 레벨, CloudWatch 활성화
+
+========================================
+
+========================================
+Lambda 코드 배포 완료
+========================================
+배포 시간: 2025년 10월 16일 10시 42분 01초 KST
+
+배포 결과: 6/6 함수 성공
+
+WebSocket Lambda 함수:
+  - tf1-websocket-connect-two (Connect 핸들러)
+  - tf1-websocket-disconnect-two (Disconnect 핸들러)
+  - tf1-websocket-message-two (Message 핸들러)
+
+REST API Lambda 함수:
+  - tf1-conversation-api-two (대화 관리)
+  - tf1-prompt-crud-two (프롬프트 CRUD)
+  - tf1-usage-handler-two (사용량 추적)
+
+환경변수 설정:
+  - 테이블: tf1-*-two
+  - API 엔드포인트: 실제 URL 설정
+  - Bedrock: Claude Sonnet 4 모델
+  - 로깅: INFO 레벨, CloudWatch 활성화
+
+========================================
+
+========================================
+Lambda 코드 배포 완료
+========================================
+배포 시간: 2025년 10월 31일 10시 43분 33초 KST
+
+배포 결과: 6/6 함수 성공
+
+WebSocket Lambda 함수:
+  - tf1-websocket-connect-two (Connect 핸들러)
+  - tf1-websocket-disconnect-two (Disconnect 핸들러)
+  - tf1-websocket-message-two (Message 핸들러)
+
+REST API Lambda 함수:
+  - tf1-conversation-api-two (대화 관리)
+  - tf1-prompt-crud-two (프롬프트 CRUD)
+  - tf1-usage-handler-two (사용량 추적)
+
+환경변수 설정:
+  - 테이블: tf1-*-two
+  - API 엔드포인트: 실제 URL 설정
+  - Bedrock: Claude Sonnet 4 모델
+  - 로깅: INFO 레벨, CloudWatch 활성화
+
+========================================
+
+========================================
+Lambda 코드 배포 완료
+========================================
+배포 시간: 2025년 11월 04일 10시 15분 38초 KST
+
+배포 결과: 6/6 함수 성공
+
+WebSocket Lambda 함수:
+  - pr1-websocket-connect-two (Connect 핸들러)
+  - pr1-websocket-disconnect-two (Disconnect 핸들러)
+  - pr1-websocket-message-two (Message 핸들러)
+
+REST API Lambda 함수:
+  - pr1-conversation-api-two (대화 관리)
+  - pr1-prompt-crud-two (프롬프트 CRUD)
+  - pr1-usage-handler-two (사용량 추적)
+
+환경변수 설정:
+  - 테이블: pr1-*-two
+  - API 엔드포인트: 실제 URL 설정
+  - Bedrock: Claude Sonnet 4 모델
+  - 로깅: INFO 레벨, CloudWatch 활성화
+
+========================================

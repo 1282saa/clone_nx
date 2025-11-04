@@ -281,10 +281,10 @@ class WebSocketService:
             if conversation:
                 # 기존 대화에 메시지 추가
                 new_message = Message(
-                    id=message_id,
                     role=role,
                     content=content,
-                    timestamp=timestamp
+                    timestamp=timestamp,
+                    type=role
                 )
                 conversation.messages.append(new_message)
 
@@ -306,10 +306,10 @@ class WebSocketService:
                     title=content[:title_length] if role == 'user' else default_title,
                     messages=[
                         Message(
-                            id=message_id,
                             role=role,
                             content=content,
-                            timestamp=timestamp
+                            timestamp=timestamp,
+                            type=role
                         )
                     ],
                     created_at=timestamp,

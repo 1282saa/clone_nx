@@ -101,7 +101,7 @@ const LoginForm = ({
       }}
     >
       <Home size={18} />
-      <span className="font-medium text-sm hidden sm:inline">홈으로</span>
+      <span className="font-medium text-sm hidden sm:inline">홈</span>
     </a>
 
     <div className="max-w-md w-full z-10">
@@ -112,7 +112,7 @@ const LoginForm = ({
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-5 group-hover:opacity-10 transition-opacity" />
               <img
                 src="/images/logo.png"
-                alt="Logo"
+                alt="로고"
                 className="w-32 h-32 object-contain relative z-10 transform transition-transform group-hover:scale-105"
               />
             </div>
@@ -128,7 +128,7 @@ const LoginForm = ({
                 className="text-lg font-bold tracking-wide"
                 style={{ color: "hsl(var(--accent-main-000))" }}
               >
-                AI ENGINE
+                AI 엔진
               </span>
             </div>
           </div>
@@ -141,14 +141,14 @@ const LoginForm = ({
               textShadow: "0 2px 4px hsl(var(--always-black)/0.1)",
             }}
           >
-            AI-HUB
+            타이틀-허브
           </a>
 
           <p
             className="mt-2 text-center text-sm"
             style={{ color: "hsl(var(--text-400))" }}
           >
-            <span className="block md:inline">AI 기반 보도자료 작성 서비스에</span>
+            <span className="block md:inline">AI 기반 제목 생성 서비스에</span>
             <span className="block md:inline md:ml-1">
               오신 것을 환영합니다
             </span>
@@ -187,7 +187,7 @@ const LoginForm = ({
 
           <div className="text-center">
             <span className="text-sm" style={{ color: "hsl(var(--text-300))" }}>
-              아직 계정이 없으신가요?{" "}
+              계정이 없으신가요?{" "}
             </span>
             <button
               type="button"
@@ -230,7 +230,7 @@ const VerificationForm = ({
           className="mt-2 text-center text-sm"
           style={{ color: "hsl(var(--text-300))" }}
         >
-          등록된 이메일로 발송된 6자리 인증 코드를 입력해주세요
+          이메일로 전송된 6자리 인증 코드를 입력해주세요
         </p>
       </div>
       <form className="mt-8 space-y-6" onSubmit={onSubmit}>
@@ -277,7 +277,7 @@ const VerificationForm = ({
             className="w-full text-sm hover:underline"
             style={{ color: "hsl(var(--text-300))" }}
           >
-            인증 코드 재발송
+            인증 코드 재전송
           </button>
 
           <button
@@ -286,7 +286,7 @@ const VerificationForm = ({
             className="w-full text-sm hover:underline"
             style={{ color: "hsl(var(--text-300))" }}
           >
-            로그인 화면으로 돌아가기
+            로그인으로 돌아가기
           </button>
         </div>
       </form>

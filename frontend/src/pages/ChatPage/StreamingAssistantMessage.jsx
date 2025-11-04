@@ -114,7 +114,7 @@ const StreamingAssistantMessage = memo(
 
             {/* 답변 생성 중 텍스트 또는 실제 답변 */}
             {propIsStreaming && !displayText ? (
-              <span className="text-sm text-text-300">답변 생성 중...</span>
+              <span className="text-sm text-text-300">Generating response...</span>
             ) : (
               <div
                 className="mx-auto w-full rounded-2xl flex-1"
@@ -256,7 +256,7 @@ const StreamingAssistantMessage = memo(
                       <button
                         onClick={handleCopy}
                         className="p-1.5 rounded-lg transition-all duration-200 text-text-400 hover:text-text-100 hover:bg-bg-200"
-                        title="복사"
+                        title="Copy"
                       >
                         {copied ? (
                           <Check size={16} className="text-green-400" />
@@ -273,7 +273,7 @@ const StreamingAssistantMessage = memo(
                             ? "text-accent-main-100 bg-accent-main-100/10"
                             : "text-text-400 hover:text-text-100 hover:bg-bg-200"
                         }`}
-                        title="좋아요"
+                        title="Like"
                       >
                         <ThumbsUp
                           size={16}
@@ -289,7 +289,7 @@ const StreamingAssistantMessage = memo(
                             ? "text-red-400 bg-red-400/10"
                             : "text-text-400 hover:text-text-100 hover:bg-bg-200"
                         }`}
-                        title="싫어요"
+                        title="Dislike"
                       >
                         <ThumbsDown
                           size={16}
@@ -302,7 +302,7 @@ const StreamingAssistantMessage = memo(
                       {/* 복사 완료 메시지 */}
                       {copied && (
                         <span className="text-xs text-green-400 ml-2">
-                          복사됨!
+                          Copied!
                         </span>
                       )}
                     </div>

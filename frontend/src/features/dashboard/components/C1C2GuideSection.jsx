@@ -6,13 +6,13 @@ const C1C2GuideSection = ({ selectedEngine = "11" }) => {
       <div className="mb-4">
         <h2 className="text-xl font-semibold text-text-100 mb-2">
           {selectedEngine === "11"
-            ? "기업 보도자료"
-            : "정부/공공 보도자료"}
+            ? "T5 Engine: AI-Powered Titles"
+            : "C7 Engine: Creative Titles"}
         </h2>
         <p className="text-sm text-text-300">
           {selectedEngine === "11"
-            ? "실적·신제품·투자·M&A·인사 등 기업 관련 보도자료를 작성합니다."
-            : "정책·통계·예산·규제·해명 등 정부/공공 관련 보도자료를 작성합니다."}
+            ? "Generate professional, AI-optimized titles based on article content and context."
+            : "Create engaging, creative title variations with unique perspectives."}
         </p>
       </div>
 
@@ -39,8 +39,7 @@ const C1C2GuideSection = ({ selectedEngine = "11" }) => {
           </div>
           <div>
             <p className="text-sm text-text-200">
-              <span className="font-medium">시작하는 방법:</span> 입력창에
-              주제나 키워드를 입력하고 전송 버튼을 클릭하세요
+              <span className="font-medium">How to start:</span> Paste your article text or attach a file, then click send
             </p>
           </div>
         </div>
@@ -67,10 +66,10 @@ const C1C2GuideSection = ({ selectedEngine = "11" }) => {
           </div>
           <div>
             <p className="text-sm text-text-200">
-              <span className="font-medium">엔진 특성:</span>
+              <span className="font-medium">Engine features:</span>
               {selectedEngine === "11"
-                ? "기업 전문, 산업별 맞춤 템플릿"
-                : "정부/공공 전문, 부처별 스타일 최적화"}
+                ? " Professional analysis with data-driven insights"
+                : " Creative variations with unique storytelling"}
             </p>
           </div>
         </div>

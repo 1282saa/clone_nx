@@ -9,7 +9,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import clsx from "clsx";
-import * as promptService from '../../utils/promptService';
+import * as promptService from '../../services/promptService';
 
 const PromptManagePanel = ({ engineType = "11" }) => {
   const [instructions, setInstructions] = useState("");
@@ -25,7 +25,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
   const [saving, setSaving] = useState(false);
   const fileDropdownRef = useRef(null);
 
-  // 엔진 타입 변경 시 데이터 로드
+  // Load data when engine type changes
   useEffect(() => {
     loadPromptData();
   }, [engineType]);
@@ -106,7 +106,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
     }
   };
 
-  // 외부 클릭 시 파일 드롭다운 닫기
+  // Close file dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -134,7 +134,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
           >
             <div className="w-full flex flex-col gap-1">
               <div className="w-full flex flex-row items-center justify-between gap-4">
-                <h3 className="text-text-300 font-base-bold">지침</h3>
+                <h3 className="text-text-300 font-base-bold">Instructions</h3>
                 <div className="flex flex-row items-center gap-2">
                   <button
                     className="claude-button -mr-2"
@@ -160,8 +160,8 @@ const PromptManagePanel = ({ engineType = "11" }) => {
               <p className="text-text-500 font-small line-clamp-2">
                 <span className="opacity-60">
                   {loading
-                    ? "로딩 중..."
-                    : instructions || `Claude의 응답을 맞춤화하는 지침 추가`}
+                    ? "Loading..."
+                    : instructions || `Add custom instructions`}
                 </span>
               </p>
             </div>
@@ -170,7 +170,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
           {/* Files Section */}
           <div className="w-full px-[1.375rem] py-4 !border-none flex flex-col gap-2 mb-1">
             <div className="w-full flex flex-row items-center justify-between gap-4">
-              <h3 className="text-text-300 font-base-bold">파일</h3>
+              <h3 className="text-text-300 font-base-bold">Files</h3>
               <div className="flex flex-row items-center gap-2">
                 <input
                   data-testid="project-doc-upload"
@@ -227,7 +227,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                           >
                             <Paperclip size={20} />
                           </div>
-                          <span>기기에서 업로드</span>
+                          <span>Upload from device</span>
                         </div>
                       </div>
 
@@ -244,7 +244,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                           >
                             <Type size={20} />
                           </div>
-                          <span>텍스트 내용 추가</span>
+                          <span>Add text content</span>
                         </div>
                       </div>
                     </div>
@@ -256,7 +256,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
             {/* File Upload Area */}
             {loading ? (
               <div className="text-center h-[10rem] bg-bg-200 rounded-2xl flex items-center justify-center">
-                <span className="text-text-500">로딩 중...</span>
+                <span className="text-text-500">Loading...</span>
               </div>
             ) : files.length === 0 ? (
               <div className="text-center h-[10rem] bg-bg-200 rounded-2xl flex flex-col gap-3 items-center justify-center text-text-500 font-small">
@@ -281,8 +281,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                   style={{ color: "transparent" }}
                 />
                 <div className="max-w-[14.5rem]">
-                  이 프로젝트에서 참조할 PDF, 문서 또는 기타 텍스트를
-                  추가하세요.
+                  Add PDFs, documents, or other text for reference in this project.
                 </div>
               </div>
             ) : (
@@ -326,9 +325,9 @@ const PromptManagePanel = ({ engineType = "11" }) => {
           >
             <div className="flex flex-col h-full overflow-y-auto max-h-[calc(85vh-6rem)]">
               <div className="flex flex-col gap-1">
-                <h2 className="font-xl-bold">{engineType} 엔진 지침 설정</h2>
+                <h2 className="font-xl-bold">{engineType} Engine Instructions</h2>
                 <p className="text-text-300 text-sm">
-                  {engineType} 엔진이 칼럼을 작성할 때 사용할 지침을 입력하세요.
+                  Enter instructions for the {engineType} engine to use when generating titles.
                 </p>
               </div>
 
@@ -345,7 +344,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                       rows="16"
                       value={instructions}
                       onChange={(e) => setInstructions(e.target.value)}
-                      placeholder={`${engineType} 엔진의 칼럼 작성 지침을 입력하세요.`}
+                      placeholder={`Enter instructions for the ${engineType} engine...`}
                     />
                   </div>
                 </div>
@@ -357,7 +356,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                   type="button"
                   onClick={() => setShowInstructionsModal(false)}
                 >
-                  취소
+                  Cancel
                 </button>
                 <button
                   className="inline-flex items-center justify-center relative shrink-0 can-focus select-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none disabled:drop-shadow-none bg-text-000 text-bg-000 font-base-bold relative overflow-hidden transition-transform will-change-transform ease-[cubic-bezier(0.165,0.85,0.45,1)] duration-150 hover:scale-y-[1.015] hover:scale-x-[1.005] backface-hidden after:absolute after:inset-0 after:bg-[radial-gradient(at_bottom,hsla(var(--bg-000)/20%),hsla(var(--bg-000)/0%))] after:opacity-0 after:transition after:duration-200 after:translate-y-2 hover:after:opacity-100 hover:after:translate-y-0 h-9 px-4 py-2 rounded-lg min-w-[5rem] active:scale-[0.985] whitespace-nowrap"
@@ -365,7 +364,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                   onClick={handleSaveInstructions}
                   disabled={!instructions.trim() || saving}
                 >
-                  {saving ? "저장 중..." : "지침 저장"}
+                  {saving ? "Saving..." : "Save Instructions"}
                 </button>
               </div>
             </div>
@@ -406,7 +405,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                   });
                   try {
                     const newFile = await promptService.addFile(engineType, {
-                      fileName: `${textTitle || "제목없음"}.txt`,
+                      fileName: `${textTitle || "Untitled"}.txt`,
                       fileContent: textContent,
                     });
                     console.log("File added successfully:", newFile);
@@ -420,19 +419,19 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                     setTextContent("");
                   } catch (error) {
                     console.error("Failed to add text file:", error);
-                    alert("파일 추가 실패: " + error.message);
+                    alert("Failed to add file: " + error.message);
                   }
                 }}
               >
                 <h2 className="font-claude-response mb-3 text-xl">
-                  텍스트 내용 추가
+                  Add Text Content
                 </h2>
 
                 <label
                   htmlFor="text-title"
                   className="text-text-200 mb-1 block font-base"
                 >
-                  제목
+                  Title
                 </label>
                 <input
                   id="text-title"
@@ -457,7 +456,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                     e.target.style.borderColor = "hsl(var(--border-300)/0.15)";
                     e.target.style.boxShadow = "none";
                   }}
-                  placeholder="콘텐츠 이름 지정"
+                  placeholder="Name your content"
                   required
                   value={textTitle}
                   onChange={(e) => setTextTitle(e.target.value)}
@@ -468,7 +467,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                     htmlFor="text-content"
                     className="text-text-200 mb-1 block font-base"
                   >
-                    콘텐츠
+                    Content
                   </label>
                   <div className="grid">
                     <div
@@ -509,7 +508,7 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                         e.target.style.boxShadow = "none";
                       }}
                       rows="12"
-                      placeholder="내용을 입력하거나 붙여넣으세요."
+                      placeholder="Enter or paste content..."
                       required
                       value={textContent}
                       onChange={(e) => setTextContent(e.target.value)}
@@ -527,14 +526,14 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                       setTextContent("");
                     }}
                   >
-                    취소
+                    Cancel
                   </button>
                   <button
                     className="inline-flex items-center justify-center relative shrink-0 can-focus select-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none disabled:drop-shadow-none bg-text-000 text-bg-000 font-base-bold relative overflow-hidden transition-transform will-change-transform ease-[cubic-bezier(0.165,0.85,0.45,1)] duration-150 hover:scale-y-[1.015] hover:scale-x-[1.005] backface-hidden after:absolute after:inset-0 after:bg-[radial-gradient(at_bottom,hsla(var(--bg-000)/20%),hsla(var(--bg-000)/0%))] after:opacity-0 after:transition after:duration-200 after:translate-y-2 hover:after:opacity-100 hover:after:translate-y-0 h-9 px-4 py-2 rounded-lg min-w-[5rem] active:scale-[0.985] whitespace-nowrap"
                     type="submit"
                     disabled={!textTitle.trim() || !textContent.trim()}
                   >
-                    콘텐츠 추가
+                    Add Content
                   </button>
                 </div>
               </form>
@@ -620,12 +619,12 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                               selectedFile.content ||
                               ""
                             ).split("\n").length
-                          }줄`
-                        : "파일"}
+                          } lines`
+                        : "File"}
                     </span>
                   </span>
                   <span className="mx-1.5 opacity-50 hidden lg:inline">•</span>
-                  <span>원본과 형식이 일치하지 않을 수 있습니다</span>
+                  <span>Formatting may differ from original</span>
                 </span>
               </p>
 
@@ -641,8 +640,8 @@ const PromptManagePanel = ({ engineType = "11" }) => {
                 )
                   ? selectedFile.fileContent ||
                     selectedFile.content ||
-                    "텍스트 내용을 불러올 수 없습니다."
-                  : "이 파일 형식은 미리보기를 지원하지 않습니다."}
+                    "Unable to load text content."
+                  : "This file type does not support preview."}
               </div>
             </div>
           </div>
@@ -738,7 +737,7 @@ const FileCard = ({ file, onRemove, onClick }) => {
                 className="text-[10px] line-clamp-1 tracking-tighter break-words text-text-500"
                 style={{ opacity: 1 }}
               >
-                {isTextFile ? `${lines}줄` : `${Math.round(fileSize / 1024)}KB`}
+                {isTextFile ? `${lines} lines` : `${Math.round(fileSize / 1024)} KB`}
               </p>
             </div>
             <div>

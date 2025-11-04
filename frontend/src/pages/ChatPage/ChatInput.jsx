@@ -201,12 +201,12 @@ const ChatInput = forwardRef(
           let fullMessage = messageText;
           if (uploadedFiles.length > 0) {
             const fileContents = uploadedFiles.map(file => {
-              return `\n\n--- 파일: ${file.fileName} ---\n${file.content}`;
+              return `\n\n--- File: ${file.fileName} ---\n${file.content}`;
             }).join('\n');
             // 텍스트가 없으면 파일 분석 메시지 추가
             fullMessage = messageText ?
               messageText + fileContents :
-              `업로드된 파일을 분석합니다.` + fileContents;
+              `Analyzing uploaded file...` + fileContents;
             
             // 파일 데이터를 localStorage에 저장 (ChatPage에서 사용)
             localStorage.setItem('pendingFiles', JSON.stringify(uploadedFiles));
@@ -361,10 +361,10 @@ const ChatInput = forwardRef(
                   </div>
                   <div className="text-center">
                     <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-1">
-                      파일을 여기에 놓으세요
+                      Drop files here
                     </h3>
                     <p className="text-sm text-blue-600 dark:text-blue-400">
-                      지원 형식: TXT, PDF
+                      Supported: TXT, PDF
                     </p>
                   </div>
                 </div>
@@ -403,9 +403,9 @@ const ChatInput = forwardRef(
                   placeholder={
                     isConnected
                       ? engineType === "11"
-                        ? "기업 보도자료를 붙여넣거나 PDF파일을 첨부하세요. (AI 분석 후 맞춤 옵션 제시 → 선택 → 기사 완성)"
-                        : "정부/공공기관 보도자료를 붙여넣거나 PDF 파일을 첨부하세요. (AI 분석 후 맞춤 옵션 제시 → 선택 → 기사 완성)"
-                      : "서버 연결 중..."
+                        ? "Paste your article text or attach a PDF file for AI-powered title generation"
+                        : "Paste your article text or attach a PDF file for creative title suggestions"
+                      : "Connecting to server..."
                   }
                   className="w-full min-h-[1.5rem] max-h-[400px] overflow-y-auto resize-none bg-transparent border-none outline-none text-text-100 placeholder-text-500 font-large leading-relaxed scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent"
                   rows={1}
@@ -507,7 +507,7 @@ const ChatInput = forwardRef(
                             }}
                           >
                             {file.pageCount
-                              ? `${file.pageCount}페이지`
+                              ? `${file.pageCount} pages`
                               : `${Math.ceil(file.fileSize / 1024)}KB`}
                           </p>
                         </div>

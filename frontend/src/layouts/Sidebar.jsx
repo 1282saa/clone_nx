@@ -173,7 +173,7 @@ const Sidebar = forwardRef(
               <div className="min-h-full flex flex-col">
                 <div className="flex items-center gap-4 justify-between">
                   <h2 className="font-xl-bold text-text-100 flex w-full min-w-0 items-center leading-6 break-words">
-                    <span className="[overflow-wrap:anywhere]">대화 삭제</span>
+                    <span className="[overflow-wrap:anywhere]">Delete Conversation</span>
                   </h2>
                   <button
                     onClick={handleDeleteCancel}
@@ -183,7 +183,7 @@ const Sidebar = forwardRef(
                   </button>
                 </div>
                 <div className="mt-1 mb-2">
-                  이 대화를 삭제하시겠습니까?
+                  Are you sure you want to delete this conversation?
                   {deleteModal.title && (
                     <div className="mt-2 text-sm text-text-300">
                       "{deleteModal.title}"
@@ -198,16 +198,16 @@ const Sidebar = forwardRef(
                     bg-bg-300 hover:bg-bg-400 transition duration-100 active:scale-[0.985]"
                     type="button"
                   >
-                    취소
+                    Cancel
                   </button>
                   <button
                     onClick={handleDeleteConfirm}
-                    className="inline-flex items-center justify-center relative h-9 px-4 py-2 rounded-lg 
-                    min-w-[5rem] bg-red-600 text-white font-medium transition 
+                    className="inline-flex items-center justify-center relative h-9 px-4 py-2 rounded-lg
+                    min-w-[5rem] bg-red-600 text-white font-medium transition
                     hover:bg-red-700 hover:scale-[1.02] active:scale-[0.985]"
                     type="button"
                   >
-                    삭제
+                    Delete
                   </button>
                 </div>
               </div>
@@ -252,7 +252,7 @@ const Sidebar = forwardRef(
 
             <Link to="/" className="flex items-center ml-2">
               <span className="text-xl font-semibold text-text-100">
-                {selectedEngine === "11" ? " 보도자료" : " 보도자료"}
+                {selectedEngine === "11" ? " T5" : " C7"}
               </span>
             </Link>
           </div>
@@ -311,7 +311,7 @@ const Sidebar = forwardRef(
                   />
                 </div>
                 <span className="text-sm font-medium text-accent-main-100 tracking-tight">
-                  새 채팅
+                  New Chat
                 </span>
               </div>
             </button>
@@ -329,10 +329,10 @@ const Sidebar = forwardRef(
                 {favoriteConversations.length > 0 && (
                   <div className="flex flex-col mb-6">
                     <h3
-                      className="text-text-300 pb-2 mt-1 text-xs select-none pl-2 sticky top-0 z-10 
+                      className="text-text-300 pb-2 mt-1 text-xs select-none pl-2 sticky top-0 z-10
                   bg-gradient-to-b from-bg-200 from-50% to-bg-200/40"
                     >
-                      즐겨찾기
+                      Favorites
                     </h3>
                     <ul className="flex flex-col gap-px">
                       {favoriteConversations.map((conv) => (
@@ -358,10 +358,10 @@ const Sidebar = forwardRef(
                 {/* Recent */}
                 <div className="flex flex-col">
                   <h3
-                    className="text-text-300 pb-2 mt-1 text-xs select-none pl-2 sticky top-0 z-10 
+                    className="text-text-300 pb-2 mt-1 text-xs select-none pl-2 sticky top-0 z-10
                 bg-gradient-to-b from-bg-200 from-50% to-bg-200/40"
                   >
-                    최근 항목
+                    Recent
                   </h3>
                   <ul className="flex flex-col gap-px">
                     {recentConversations.length > 0 ? (
@@ -385,7 +385,7 @@ const Sidebar = forwardRef(
                       ))
                     ) : (
                       <li className="text-text-300 text-sm px-4 py-2">
-                        대화가 없습니다
+                        No conversations
                       </li>
                     )}
                   </ul>
@@ -405,7 +405,7 @@ const Sidebar = forwardRef(
               </div>
               <div className="flex flex-col items-start flex-1 min-w-0">
                 <span className="text-sm font-medium text-text-100 truncate w-full text-left">
-                  사용자
+                  User
                 </span>
                 <span className="text-xs text-text-300 truncate w-full text-left">
                   AI Engine
@@ -541,7 +541,7 @@ const ConversationItem = ({
           <Star size={12} className="flex-shrink-0 fill-current" />
         )}
         <span className="truncate text-sm flex-1">
-          {conversation.title || "제목 없음"}
+          {conversation.title || "Untitled"}
         </span>
 
         {/* Options button */}
@@ -573,7 +573,7 @@ const ConversationItem = ({
               flex items-center gap-2"
           >
             <Edit2 size={12} />
-            제목 수정
+            Rename
           </button>
           <button
             onClick={() => {
@@ -582,7 +582,7 @@ const ConversationItem = ({
             }}
             className="w-full text-left px-3 py-1.5 text-sm hover:bg-bg-200 transition-colors"
           >
-            {isFavorite ? "즐겨찾기 제거" : "즐겨찾기 추가"}
+            {isFavorite ? "Remove from favorites" : "Add to favorites"}
           </button>
           <button
             onClick={() => {
@@ -591,7 +591,7 @@ const ConversationItem = ({
             }}
             className="w-full text-left px-3 py-1.5 text-sm hover:bg-bg-200 transition-colors text-red-500"
           >
-            삭제
+            Delete
           </button>
         </div>
       )}

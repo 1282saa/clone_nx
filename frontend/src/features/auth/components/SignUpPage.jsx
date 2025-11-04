@@ -31,7 +31,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
     if (!passwordRegex.test(formData.password)) {
       setError(
-        "비밀번호는 8자 이상이며, 대소문자, 숫자, 특수문자를 포함해야 합니다."
+        "비밀번호는 8자 이상이며, 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
       );
       return;
     }
@@ -68,7 +68,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
           // 이메일 인증이 필요한 경우
           setStep("verify");
           setSuccessMessage(
-            "이메일로 인증 코드가 발송되었습니다. 인증 코드를 입력해주세요."
+            "인증 코드가 이메일로 전송되었습니다. 코드를 입력해주세요."
           );
         } else {
           // 인증이 필요 없는 경우 (자동 인증 설정 시)
@@ -166,13 +166,13 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
       const result = await authService.resendConfirmationCode(formData.email);
 
       if (result.success) {
-        setSuccessMessage(result.message || "인증 코드가 재발송되었습니다.");
+        setSuccessMessage(result.message || "인증 코드가 재전송되었습니다.");
       } else {
-        setError(result.error || "인증 코드 재발송에 실패했습니다.");
+        setError(result.error || "인증 코드 재전송에 실패했습니다.");
       }
     } catch (err) {
       console.error("인증 코드 재발송 오류:", err);
-      setError("인증 코드 재발송 중 오류가 발생했습니다.");
+      setError("인증 코드 재전송 중 오류가 발생했습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -222,7 +222,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
           }}
         >
           <Home size={18} />
-          <span className="font-medium text-sm hidden sm:inline">홈으로</span>
+          <span className="font-medium text-sm hidden sm:inline">홈</span>
         </a>
 
         <div className="max-w-md w-full z-10">
@@ -233,7 +233,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-5 group-hover:opacity-10 transition-opacity" />
                   <img
                     src="/images/logo.png"
-                    alt="Logo"
+                    alt="로고"
                     className="w-32 h-32 object-contain relative z-10 transform transition-transform group-hover:scale-105"
                   />
                 </div>
@@ -245,14 +245,14 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                   textShadow: "0 2px 4px hsl(var(--always-black)/0.1)",
                 }}
               >
-                AI-HUB
+                타이틀-허브
               </h2>
 
               <p
                 className="text-center text-sm"
                 style={{ color: "hsl(var(--text-400))" }}
               >
-                AI 기반 보도자료 작성 서비스
+                AI 기반 제목 생성 서비스
               </p>
             </div>
             <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
@@ -337,7 +337,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                     className="mt-1 text-xs"
                     style={{ color: "hsl(var(--text-300))" }}
                   >
-                    * 대소문자, 숫자, 특수문자를 포함해야 합니다
+                    * 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다
                   </p>
                 </div>
 
@@ -377,7 +377,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                       e.target.style.boxShadow = "none";
                       e.target.style.backgroundColor = "hsl(var(--bg-100))";
                     }}
-                    placeholder="비밀번호 재입력"
+                    placeholder="비밀번호를 다시 입력하세요"
                   />
                 </div>
               </div>
@@ -422,7 +422,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                     backgroundColor: "hsl(var(--accent-main-000))",
                   }}
                 >
-                  {isLoading ? "처리중..." : "회원가입"}
+                  {isLoading ? "처리 중..." : "회원가입"}
                 </button>
               </div>
 
@@ -478,7 +478,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
         }}
       >
         <Home size={18} />
-        <span className="font-medium text-sm hidden sm:inline">홈으로</span>
+        <span className="font-medium text-sm hidden sm:inline">홈</span>
       </a>
 
       <div className="max-w-md w-full z-10">
@@ -489,7 +489,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-5 group-hover:opacity-10 transition-opacity" />
                 <img
                   src="/images/logo.png"
-                  alt="Logo"
+                  alt="로고"
                   className="w-28 h-28 object-contain relative z-10 transform transition-transform group-hover:scale-105"
                 />
               </div>
@@ -507,7 +507,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
               className="text-center text-sm"
               style={{ color: "hsl(var(--text-300))" }}
             >
-              {formData.email}로 발송된 6자리 인증 코드를 입력해주세요
+              {formData.email}로 전송된 6자리 코드를 입력해주세요
             </p>
           </div>
           <form className="mt-8 space-y-6" onSubmit={handleVerification}>
@@ -600,7 +600,7 @@ const SignUpPage = ({ onSignUp, onBackToLogin }) => {
                 className="w-full text-sm hover:underline"
                 style={{ color: "hsl(var(--text-300))" }}
               >
-                인증 코드 재발송
+                인증 코드 재전송
               </button>
             </div>
           </form>

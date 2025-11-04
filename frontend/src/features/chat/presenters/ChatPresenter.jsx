@@ -104,8 +104,8 @@ const WelcomeMessage = ({ selectedEngine }) => (
     </h1>
     <p className="text-lg" style={{ color: "hsl(var(--text-200))" }}>
       {selectedEngine === "22"
-        ? "보도자료 고급 엔진은 더 창의적이고 자연스러운 보도자료를 작성합니다"
-        : "보도자료 기본 엔진은 빠르고 정확한 보도자료 작성에 최적화되어 있습니다"}
+        ? "C7 엔진은 더욱 창의적이고 자연스러운 제목을 생성합니다"
+        : "T5 엔진은 빠르고 정확한 제목 생성에 최적화되어 있습니다"}
     </p>
   </div>
 );
@@ -212,7 +212,7 @@ const InputArea = ({
             </button>
           )}
         </div>
-        
+
         <UsageIndicator usage={usage} />
       </div>
 
